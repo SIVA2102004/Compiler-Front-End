@@ -1,0 +1,29 @@
+# Node.js
+web-app/node_modules/
+node_modules/
+npm-debug.log*
+
+# Compiler generated files
+lex.yy.c
+parser.tab.c
+parser.tab.h
+
+# Compiled binary
+compiler.exe
+*.exe
+*.o
+
+# Runtime output (regenerated each run)
+output.txt
+symbol_table.txt
+
+# Bison tools (downloaded locally)
+tools/bison/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.suo
+*.user
+.vscode/
+.idea/

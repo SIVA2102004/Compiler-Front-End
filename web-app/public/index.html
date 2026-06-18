@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Compiler Front-End | CD Mini Project</title>
+  <meta name="description" content="Interactive web-based Simple Compiler Front-End — Lexical Analysis, Syntax Analysis, Symbol Table, and Error Reporting using Flex, Bison, and C." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-icon">⚙</span>
+      <span class="nav-title">Simple Compiler <span class="nav-highlight">Front-End</span></span>
+    </div>
+    <div class="nav-badges">
+      <span class="badge badge-flex">Flex</span>
+      <span class="badge badge-bison">Bison</span>
+      <span class="badge badge-c">C</span>
+    </div>
+    <div class="nav-meta">CD Mini Project · 7th/8th Sem</div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-glow glow-1"></div>
+    <div class="hero-glow glow-2"></div>
+    <div class="hero-content">
+      <h1 class="hero-title">Compiler <span class="gradient-text">Front-End</span></h1>
+      <p class="hero-sub">Type C code below and instantly see every phase of compilation — tokens, parse tree, symbol table, and errors.</p>
+      <div class="phase-pills">
+        <span class="pill pill-1">① Lexical Analysis</span>
+        <span class="pill pill-2">② Syntax Analysis</span>
+        <span class="pill pill-3">③ Symbol Table</span>
+        <span class="pill pill-4">④ Error Reporting</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MAIN WORKSPACE ===== -->
+  <main class="workspace">
+
+    <!-- Editor Panel -->
+    <section class="panel editor-panel" id="editorPanel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="panel-icon">📝</span>
+          <span>Source Code Editor</span>
+        </div>
+        <div class="editor-controls">
+          <button class="btn btn-ghost" id="btnClear" title="Clear editor">✕ Clear</button>
+          <div class="sample-dropdown">
+            <button class="btn btn-ghost" id="btnSample">⚡ Samples ▾</button>
+            <div class="dropdown-menu" id="dropdownMenu">
+              <div class="dropdown-item" data-sample="basic">Basic Declarations</div>
+              <div class="dropdown-item" data-sample="arithmetic">Arithmetic Expressions</div>
+              <div class="dropdown-item" data-sample="dup_error">Duplicate Declaration Error</div>
+              <div class="dropdown-item" data-sample="undecl_error">Undeclared Variable Error</div>
+              <div class="dropdown-item" data-sample="lex_error">Lexical Error</div>
+              <div class="dropdown-item" data-sample="syntax_error">Syntax Error</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Line numbers + textarea -->
+      <div class="editor-wrapper">
+        <div class="line-numbers" id="lineNumbers">1</div>
+        <textarea
+          id="codeInput"
+          class="code-editor"
+          spellcheck="false"
+          autocomplete="off"
+          autocorrect="off"
+          placeholder="// Write your C code here...
+int a = 10;
+float b = 5.5;
+char c;
+
+a = a + 20;
+b = b * 2;"
+        ></textarea>
+      </div>
+
+      <!-- Compile button -->
+      <div class="editor-footer">
+        <div class="editor-info" id="editorInfo">0 lines · 0 chars</div>
+        <button class="btn btn-compile" id="btnCompile">
+          <span class="compile-icon">▶</span>
+          <span>Compile</span>
+          <span class="compile-shortcut">Ctrl+Enter</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Results Panel -->
+    <section class="panel results-panel" id="resultsPanel">
+
+      <!-- Status bar -->
+      <div class="status-bar" id="statusBar">
+        <div class="status-idle" id="statusIdle">
+          <span class="status-dot dot-idle"></span>
+          <span>Ready — click Compile to start</span>
+        </div>
+        <div class="status-loading hidden" id="statusLoading">
+          <span class="spinner"></span>
+          <span>Compiling…</span>
+        </div>
+        <div class="status-success hidden" id="statusSuccess">
+          <span class="status-dot dot-success"></span>
+          <span>✔ Parsing Successful</span>
+          <div class="stat-chips" id="statChips"></div>
+        </div>
+        <div class="status-error hidden" id="statusError">
+          <span class="status-dot dot-error"></span>
+          <span>✘ Compilation Failed</span>
+          <div class="stat-chips" id="statChipsErr"></div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-tab="tokens">🔤 Tokens</button>
+        <button class="tab" data-tab="reductions">🌿 Parse Tree</button>
+        <button class="tab" data-tab="symboltable">📋 Symbol Table</button>
+        <button class="tab" data-tab="errors">⚠ Errors</button>
+        <button class="tab" data-tab="raw">📄 Raw Output</button>
+      </div>
+
+      <!-- Tab panes -->
+      <div class="tab-content">
+
+        <!-- TOKENS -->
+        <div class="tab-pane active" id="pane-tokens">
+          <div class="pane-placeholder" id="tokensPlaceholder">
+            <div class="placeholder-icon">🔤</div>
+            <div>Token stream will appear here after compilation.</div>
+          </div>
+          <div class="token-grid hidden" id="tokenGrid"></div>
+        </div>
+
+        <!-- REDUCTIONS -->
+        <div class="tab-pane hidden" id="pane-reductions">
+          <div class="pane-placeholder" id="reductionsPlaceholder">
+            <div class="placeholder-icon">🌿</div>
+            <div>Parse tree reductions will appear here after compilation.</div>
+          </div>
+          <div class="reduction-list hidden" id="reductionList"></div>
+        </div>
+
+        <!-- SYMBOL TABLE -->
+        <div class="tab-pane hidden" id="pane-symboltable">
+          <div class="pane-placeholder" id="symPlaceholder">
+            <div class="placeholder-icon">📋</div>
+            <div>Symbol table will appear here after compilation.</div>
+          </div>
+          <div class="sym-table-wrapper hidden" id="symTableWrapper">
+            <div class="pane-actions">
+              <button class="btn btn-ghost btn-sm" id="btnDownloadSym">⬇ Download CSV</button>
+            </div>
+            <table class="sym-table" id="symTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Identifier</th>
+                  <th>Type</th>
+                  <th>Line</th>
+                  <th>Initialized</th>
+                </tr>
+              </thead>
+              <tbody id="symTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ERRORS -->
+        <div class="tab-pane hidden" id="pane-errors">
+          <div class="pane-placeholder" id="errorsPlaceholder">
+            <div class="placeholder-icon">✅</div>
+            <div>No errors detected yet. Run the compiler to check.</div>
+          </div>
+          <div class="error-list hidden" id="errorList"></div>
+        </div>
+
+        <!-- RAW OUTPUT -->
+        <div class="tab-pane hidden" id="pane-raw">
+          <div class="pane-placeholder" id="rawPlaceholder">
+            <div class="placeholder-icon">📄</div>
+            <div>Raw compiler output will appear here.</div>
+          </div>
+          <div class="pane-actions hidden" id="rawActions">
+            <button class="btn btn-ghost btn-sm" id="btnCopyRaw">📋 Copy Output</button>
+          </div>
+          <pre class="raw-output hidden" id="rawOutput"></pre>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>Simple Compiler Front-End &nbsp;·&nbsp; Compiler Design Mini Project</span>
+      <span class="footer-sep">|</span>
+      <span>Flex · Bison · C · Node.js</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

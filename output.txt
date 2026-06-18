@@ -1,0 +1,7 @@
+Simple Compiler Front-End — Output Summary
+==========================================
+
+Total tokens scanned  : 10
+Total symbols stored  : 0
+Lines processed       : 4
+Compilation status    : FAILED
