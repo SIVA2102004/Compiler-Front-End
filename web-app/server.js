@@ -17,11 +17,12 @@ const os       = require('os');
 const { execSync } = require('child_process');
 
 const app  = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 /* ---- Absolute path to the compiler executable ---- */
+const isWin = os.platform() === 'win32';
 const COMPILER_DIR = path.join(__dirname, '..');
-const COMPILER_EXE = path.join(COMPILER_DIR, 'compiler.exe');
+const COMPILER_EXE = path.join(COMPILER_DIR, isWin ? 'compiler.exe' : 'compiler');
 
 /* ---- Middleware ---- */
 app.use(cors());
@@ -143,11 +144,16 @@ app.post('/compile', (req, res) => {
     let exitCode  = 0;
 
     try {
-        /* Run: compiler.exe < tmpFile  (Windows: type tmpFile | compiler.exe) */
-        rawOutput = execSync(
-            `type "${tmpFile}" | "${COMPILER_EXE}"`,
-            { cwd: COMPILER_DIR, shell: 'cmd.exe', timeout: 10000 }
-        ).toString();
+        /* Run: Windows: type tmpFile | compiler.exe  --- Linux: cat tmpFile | ./compiler */
+        const execCmd = isWin 
+            ? `type "${tmpFile}" | "${COMPILER_EXE}"`
+            : `cat "${tmpFile}" | "${COMPILER_EXE}"`;
+            
+        rawOutput = execSync(execCmd, { 
+            cwd: COMPILER_DIR, 
+            shell: isWin ? 'cmd.exe' : '/bin/bash', 
+            timeout: 10000 
+        }).toString();
     } catch (err) {
         /* Non-zero exit is normal for parse failures — still capture output */
         rawOutput = (err.stdout || '').toString() + (err.stderr || '').toString();
