@@ -145,15 +145,12 @@ decl_stmt
             /* Declaration without initializer */
             printReduction("decl_stmt -> type_spec IDENTIFIER ;");
             insertSymbol($2, $1, yylineno, 0);
-            free($2);
         }
     | type_spec IDENTIFIER ASSIGN expr SEMICOLON
         {
             /* Declaration with initializer */
             printReduction("decl_stmt -> type_spec IDENTIFIER = expr ;");
             insertSymbol($2, $1, yylineno, 1);
-            free($2);
-            if ($4) free($4);
         }
     ;
 
@@ -171,8 +168,6 @@ assign_stmt
                        "Variable '%s' used but not declared.\n" RESET,
                        yylineno, $1);
             }
-            free($1);
-            if ($3) free($3);
         }
     ;
 
