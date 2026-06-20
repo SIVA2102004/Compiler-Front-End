@@ -4,5 +4,10 @@
 +-----------------+-----------+--------+-------------+
 | Identifier      | Type      | Line   | Initialized |
 +-----------------+-----------+--------+-------------+
+| a               | int       | 2      | Yes         |
+| b               | float     | 3      | Yes         |
+| c               | char      | 4      | No          |
+| total           | int       | 13     | Yes         |
+| average         | float     | 14     | Yes         |
 +-----------------+-----------+--------+-------------+
-  Total symbols: 0
+  Total symbols: 5

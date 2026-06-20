@@ -286,6 +286,7 @@ function renderReductions(reductions) {
 /*  Render: Symbol Table                                   */
 /* ====================================================== */
 function renderSymbolTable(symbols) {
+  _lastSymbols = symbols || [];
   symTableBody.innerHTML = '';
 
   if (!symbols || symbols.length === 0) {
@@ -367,6 +368,7 @@ function renderRaw(text) {
   rawOutput.textContent = text || '(no output)';
   rawPlaceholder.classList.add('hidden');
   rawOutput.classList.remove('hidden');
+  if (rawActions) rawActions.classList.remove('hidden');
 }
 
 /* ====================================================== */
@@ -505,26 +507,6 @@ function showToast(msg, duration = 2500) {
       toast.style.transform = 'translateX(-50%) translateY(10px)';
     }, duration);
   });
-}
-
-/* ====================================================== */
-/*  Patch renderSymbolTable to cache symbols               */
-/* ====================================================== */
-const _origRenderSym = renderSymbolTable;
-// Override after definition — store symbols for CSV export
-function renderSymbolTable(symbols) {
-  _lastSymbols = symbols || [];
-  _origRenderSym(symbols);
-}
-
-/* ====================================================== */
-/*  Patch renderRaw to show actions bar                    */
-/* ====================================================== */
-function renderRaw(text) {
-  rawOutput.textContent = text || '(no output)';
-  rawPlaceholder.classList.add('hidden');
-  rawOutput.classList.remove('hidden');
-  rawActions.classList.remove('hidden');
 }
 
 /* ====================================================== */
